@@ -13,7 +13,9 @@
 	{/if}
 	<div class="info">
 		<h3 aria-level={headingLevel}>{newsletter.title}</h3>
-		<p class="description">{newsletter.description}</p>
+		{#if newsletter.description}
+			<p class="description">{newsletter.description}</p>
+		{/if}
 	</div>
 </a>
 
