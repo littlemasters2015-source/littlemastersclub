@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { PortableText } from '@portabletext/svelte';
+	import type { PortableTextBlock } from '@portabletext/types';
 	import { useQuery } from '@sanity/svelte-loader';
 	import { formatDate } from '$lib/utils';
 	import { srcFor } from '$lib/sanity/image';
@@ -13,6 +14,94 @@
 	const q = useQuery(data);
 
 	$: ({ data: program } = $q);
+	$: body = withPspUpdates(program?.body ?? [], program?.slug?.current);
+
+	const pspUpdates: PortableTextBlock[] = [
+		{
+			_type: 'block',
+			_key: 'psp-update-2026-11-27',
+			style: 'normal',
+			listItem: 'bullet',
+			level: 1,
+			markDefs: [
+				{
+					_key: 'event-link',
+					_type: 'link',
+					href: '/events/nov-27th-2026-harvest-harmony-concert-was-successfully-held-at-factoria-mall'
+				}
+			],
+			children: [
+				{
+					_type: 'span',
+					_key: 'event-title',
+					text: '11/27/2026 - Harvest Harmony Concert at Factoria Mall',
+					marks: ['event-link']
+				}
+			]
+		},
+		{
+			_type: 'block',
+			_key: 'psp-update-2026-10-09',
+			style: 'normal',
+			listItem: 'bullet',
+			level: 1,
+			markDefs: [
+				{
+					_key: 'newsletter-link',
+					_type: 'link',
+					href: '/newsletter/oct-09-2026-performing-for-seniors-program-receives-the-second-run-of-2026-community-programming'
+				}
+			],
+			children: [
+				{
+					_type: 'span',
+					_key: 'newsletter-title',
+					text: '10/09/2026 - Performing for Seniors Program receives the second run of 2026 Community Programming Fund grant',
+					marks: ['newsletter-link']
+				}
+			]
+		}
+	];
+
+	function withPspUpdates(body: PortableTextBlock[], slug?: string): PortableTextBlock[] {
+		if (slug !== 'PSP') return body;
+
+		const bodyText = body.map(
+			(block) => block.children?.map((child) => child.text ?? '').join('') ?? ''
+		);
+		const updateDates = ['11/27/2026', '10/09/2026'];
+		const updatePaths = [
+			'/events/nov-27th-2026-harvest-harmony-concert-was-successfully-held-at-factoria-mall',
+			'/newsletter/oct-09-2026-performing-for-seniors-program-receives-the-second-run-of-2026-community-programming'
+		];
+		const contentWithoutUpdates = body.filter((_, index) => {
+			const text = bodyText[index];
+			return (
+				!updateDates.some((date) => text.startsWith(date)) &&
+				!updatePaths.some((path) => text.includes(path))
+			);
+		});
+		const remainingText = contentWithoutUpdates.map(
+			(block) => block.children?.map((child) => child.text ?? '').join('') ?? ''
+		);
+
+		const firstExistingEvent = remainingText.findIndex((text) => text.startsWith('08/29/2026 -'));
+		const introduction = remainingText.findIndex((text) =>
+			text.startsWith('If you’d like to learn more')
+		);
+		const insertAt =
+			firstExistingEvent >= 0
+				? firstExistingEvent
+				: introduction >= 0
+					? introduction + 1
+					: contentWithoutUpdates.length;
+
+		return [
+			...contentWithoutUpdates.slice(0, insertAt),
+			...pspUpdates,
+			...contentWithoutUpdates.slice(insertAt)
+		];
+	}
 </script>
 
 <div class="page">
@@ -25,7 +114,7 @@
 	{/if}
 	{#if program.body}
 		<div class="content">
-			<PortableText components={portableComponents} value={program.body} />
+			<PortableText components={portableComponents} value={body} />
 		</div>
 	{/if}
 	{#if program.tiles?.length}
