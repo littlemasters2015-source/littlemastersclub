@@ -7,10 +7,12 @@
 	$: console.log(portableText);
 </script>
 
-<figure>
-	<Img src={srcFor(portableText.value)} alt="" />
+{#if portableText?.value?.asset}
+	<figure>
+		<Img src={srcFor(portableText.value)} alt="" />
 
-	{#if portableText.value.caption}
-		<figcaption>{portableText.value.caption}</figcaption>
-	{/if}
-</figure>
+		{#if portableText.value.caption}
+			<figcaption>{portableText.value.caption}</figcaption>
+		{/if}
+	</figure>
+{/if}

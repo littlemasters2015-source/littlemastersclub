@@ -19,7 +19,9 @@
 				<DateTimeRange start={event.startTime} end={event.endTime} />
 			</div>
 		{/if}
-		<p class="description">{event.description}</p>
+		{#if event.description}
+			<p class="description">{event.description}</p>
+		{/if}
 	</div>
 </a>
 
